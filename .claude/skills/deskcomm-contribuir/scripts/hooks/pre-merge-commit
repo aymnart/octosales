@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# pre-merge-commit — aplica os mesmos guardas do pre-commit em merges locais (ex.: main).
+set -euo pipefail
+aqui="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+exec "$aqui/pre-commit"

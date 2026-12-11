@@ -3,7 +3,7 @@
     "PreToolUse": [
       {
         "matcher": "write_file|edit_file|run_command",
-        "command": "node scripts/hooks/agent-guard-main.mjs"
+        "command": "sh -c 'root=$(git rev-parse --show-toplevel 2>/dev/null || pwd); exec node \"$root/scripts/hooks/agent-guard-main.mjs\"'"
       }
     ]
   }

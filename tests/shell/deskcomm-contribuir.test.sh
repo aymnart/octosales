@@ -280,7 +280,12 @@ saida="$(git commit -q -m "0202 livre" 2>&1)"; code=$?
 assert_exit "$code" 0 "e um número de fato livre passa (o HEAD não acusa o próprio arquivo)"
 cd "$merge" || exit 1
 
-echo "3. pre-push"
+echo "3. pre-push & pre-commit (main protection)"
+saida="$(cd "$clone" && git switch -q main && printf 'x\n' > "$clone/bloqueado.txt" && git add bloqueado.txt && git commit -q -m "direto na main" 2>&1)"; code=$?
+assert_exit "$code" 1 "commit direto na main é bloqueado pelo pre-commit"
+assert_contains "$saida" "pre-commit BLOQUEADO" "a mensagem explica o bloqueio do commit na main"
+cd "$clone" && git reset -q --hard HEAD && rm -f "$clone/bloqueado.txt"
+cd "$merge" || exit 1
 saida="$(printf 'refs/heads/fix/algo %s refs/heads/main %s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD)" | bash .agents/skills/deskcomm-contribuir/scripts/hooks/pre-push origin x 2>&1)"; code=$?
 assert_exit "$code" 1 "push para refs/heads/main é bloqueado"
 assert_contains "$saida" "a main é produção" "a mensagem explica"

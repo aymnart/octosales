@@ -39,6 +39,7 @@ start_without_legacy_migrations() {
 
   # A cadeia histórica contém migrations fora de ordem e dependências que só
   # existiam no Supabase Cloud. O baseline é o artefato de instalação fresca.
+  mkdir -p supabase/snippets
   mv supabase/migrations "$backup_dir/migrations"
   mkdir supabase/migrations
   cli start "$@"
@@ -55,17 +56,16 @@ apply_baseline() {
     printf 'Supabase não retornou DB_URL.\n' >&2
     return 1
   }
-  docker run --rm --network host postgres:15-alpine \
+  docker run --rm --network host docker.io/library/postgres:15-alpine \
     psql "$db_url" -v ON_ERROR_STOP=1 -c \
     'create extension if not exists "uuid-ossp";
      create extension if not exists pgcrypto;
      create extension if not exists vector;
      create extension if not exists citext;
      create extension if not exists pg_trgm;'
-  docker run --rm --network host \
-    -v "$ROOT_DIR/supabase/baseline.sql:/tmp/deskcomm-baseline.sql:ro" \
-    postgres:15-alpine \
-    psql "$db_url" -v ON_ERROR_STOP=1 -f /tmp/deskcomm-baseline.sql
+  docker run --rm -i --network host \
+    docker.io/library/postgres:15-alpine \
+    psql "$db_url" -v ON_ERROR_STOP=1 < "$ROOT_DIR/supabase/baseline.sql"
 }
 
 case "${1:-}" in

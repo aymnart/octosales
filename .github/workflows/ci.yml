@@ -477,8 +477,14 @@ jobs:
       # são a suíte inteira, uma vez só. As partes 9 e 10 não rodam unit: são
       # cercas e kit bash (cabeçalho do job). Localmente o comando continua sendo
       # `pnpm test:unit`, sem recorte.
+      - name: Unit tests (changed only on PR)
+        if: github.event_name == 'pull_request' && matrix.parte == 1
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          pnpm test:unit --project produto --changed "origin/${{ github.base_ref }}"
+
       - name: Unit tests (parte ${{ matrix.parte }}/8)
-        if: matrix.parte != 9 && matrix.parte != 10
+        if: github.event_name != 'pull_request' && matrix.parte != 9 && matrix.parte != 10
         run: pnpm test:unit --project produto --shard=${{ matrix.parte }}/8
 
       # O MAPA DA SKILL COBRE O MENU? — aviso, nunca reprova.

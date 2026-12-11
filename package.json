@@ -23,6 +23,8 @@
     "e2e:env": "bash scripts/gerar-env-e2e.sh",
     "test:journeys": "playwright test -c tests/journeys/playwright.config.ts",
     "test:unit": "vitest run",
+    "test:changed": "vitest run --changed",
+    "test:fast": "vitest run --no-isolate --pool=threads --maxWorkers=10",
     "cercas": "vitest run --project cercas",
     "test:db": "bash scripts/test-db.sh",
     "test:mysql": "vitest run --config vitest.mysql.config.ts",

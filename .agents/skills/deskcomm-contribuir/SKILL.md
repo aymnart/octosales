@@ -91,7 +91,7 @@ comm -12 <(git diff --name-only $B origin/main | sort) <(git diff --name-only $B
 bash .agents/skills/deskcomm-contribuir/scripts/armar-hooks.sh
 ```
 
-Três guardas, e só isso: `pre-commit` reprova migration nova sem apêndice no `baseline.sql` e sem
+Três guardas, e só isso: `pre-commit` (e `pre-merge-commit`) bloqueia commits diretos na `main`/`master` e reprova migration nova sem apêndice no `baseline.sql` e sem
 linha `-- manifest: <descrição>` no cabeçalho do `.sql` no mesmo commit, e número (`NNNN`) ou timestamp já usado na **população da
 pergunta** — a main do PRODUTO (o remoto que aponta para `melgarafael/DeskcommCRM`, com qualquer
 nome; num fork, a sua `origin/main` é a main do fork e não vale) mais `refs/heads` e `refs/remotes`.

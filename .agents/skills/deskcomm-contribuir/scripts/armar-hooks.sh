@@ -7,8 +7,10 @@
 # a tripla, ou com número já usado (renumerada 11 vezes desde agosto de 2026).
 #
 # O que arma (e só isso):
-#   pre-commit  → tripla de migration + NNNN/timestamp únicos contra origin/main
-#                 e branches locais; aviso (sem bloquear) de identidade root@/sem e-mail
+#   pre-commit / pre-merge-commit
+#               → bloqueia commit direto na main/master; tripla de migration +
+#                 NNNN/timestamp únicos contra origin/main e branches locais;
+#                 aviso (sem bloquear) de identidade root@/sem e-mail
 #   pre-push    → recusa push na main/master; aviso de branch atrasada
 #
 # Uso: bash .agents/skills/deskcomm-contribuir/scripts/armar-hooks.sh [--desarmar]
@@ -38,7 +40,7 @@ fi
 chmod +x "$alvo"/* 2>/dev/null || true
 git config core.hooksPath "$alvo"
 echo "ok: core.hooksPath=$alvo"
-echo "  pre-commit: migration nova exige apêndice no baseline.sql + linha \`-- manifest: <descrição>\` no próprio .sql;"
+echo "  pre-commit: bloqueia commit direto na main/master; migration nova exige apêndice no baseline.sql + linha \`-- manifest: <descrição>\` no próprio .sql;"
 echo "              NNNN e timestamp únicos contra origin/main e branches locais"
 echo "  pre-push:   push na main/master é recusado; branch atrasada gera aviso"
 echo "  identidade: commit como root@… ou sem e-mail gera aviso (o crédito some do seu perfil)"

@@ -285,6 +285,13 @@ saida="$(cd "$clone" && git switch -q main && printf 'x\n' > "$clone/bloqueado.t
 assert_exit "$code" 1 "commit direto na main é bloqueado pelo pre-commit"
 assert_contains "$saida" "pre-commit BLOQUEADO" "a mensagem explica o bloqueio do commit na main"
 cd "$clone" && git reset -q --hard HEAD && rm -f "$clone/bloqueado.txt"
+# pre-merge-commit também bloqueia merge não-FF na main
+git -C "$clone" switch -q -c feat/ramo-para-merge && printf 'm\n' > "$clone/m.txt" && git -C "$clone" add m.txt && git -C "$clone" commit -q -m "ramo"
+saida="$(cd "$clone" && git switch -q main && git merge --no-ff -m "merge direto na main" feat/ramo-para-merge 2>&1)"; code=$?
+assert_exit "$code" 1 "merge não-FF na main é bloqueado pelo pre-merge-commit"
+assert_contains "$saida" "pre-commit BLOQUEADO" "pre-merge-commit delega para o bloqueio na main"
+git -C "$clone" merge --abort >/dev/null 2>&1 || true
+git -C "$clone" branch -q -D feat/ramo-para-merge >/dev/null 2>&1 || true
 cd "$merge" || exit 1
 saida="$(printf 'refs/heads/fix/algo %s refs/heads/main %s\n' "$(git rev-parse HEAD)" "$(git rev-parse HEAD)" | bash .agents/skills/deskcomm-contribuir/scripts/hooks/pre-push origin x 2>&1)"; code=$?
 assert_exit "$code" 1 "push para refs/heads/main é bloqueado"

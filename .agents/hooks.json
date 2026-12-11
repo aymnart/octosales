@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "command": "node scripts/hooks/agent-guard-main.mjs"
+      }
+    ]
+  }
+}
